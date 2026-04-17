@@ -16,6 +16,9 @@ let highScore = localStorage.getItem("highScore") || 0;
 let score = 0;
 let time = "00:00";
 
+let touchStartX = 0;
+let touchStartY = 0;
+
 highScoreElement.textContent = `${highScore}`;
 
 const cols = Math.floor(board.clientWidth / blockWidth);
@@ -181,3 +184,39 @@ addEventListener("keydown", (event) => {
         direction = "right";
     }
 })
+
+
+
+addEventListener("touchstart", (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+})
+
+addEventListener("touchend", (e) => {
+    let touchEndX = e.changedTouches[0].clientX;
+    let touchEndY = e.changedTouches[0].clientY;
+
+    let diffX = touchEndX - touchStartX; // horizontal difference
+    let diffY = touchEndY - touchStartY; // vertical difference
+
+    // Kaunsa difference zyada bada hai — horizontal ya vertical?
+    if(Math.abs(diffX) > Math.abs(diffY)){
+        // Horizontal swipe hua
+        if(diffX > 0 && direction !== "left"){
+            direction = "right";
+        } else if(diffX < 0 && direction !== "right"){
+            direction = "left";
+        }
+    } else {
+        // Vertical swipe hua
+        if(diffY > 0 && direction !== "up"){
+            direction = "down";
+        } else if(diffY < 0 && direction !== "down"){
+            direction = "up";
+        }
+    }
+})
+
+addEventListener("touchmove", (e) => {
+    e.preventDefault();
+}, { passive: false })
